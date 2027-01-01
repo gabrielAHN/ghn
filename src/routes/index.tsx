@@ -1,137 +1,86 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { useState, useEffect } from "react"
-import { FaGithub, FaLinkedin } from "react-icons/fa"
-import { FaXTwitter } from "react-icons/fa6"
-import { Button } from "@/components/ui/button"
-import { Image } from "@unpic/react"
-import { OptimizedVideo } from "@/components/OptimizedVideo"
-import Bio from "@/sections/BioSection"
-import SmallProjects from "@/sections/SmallProjects"
-import Work from "@/sections/WorkSection"
+import { Link, Meta, Title } from "@solidjs/meta";
+import { Bio } from "~/components/Bio";
+import { Portrait } from "~/components/Portrait";
+import { Project } from "~/components/Project";
 
-import MeImg from "@/assets/me.webp"
-import WulfzVideo from "@/assets/wulfz.webm"
+const TITLE = "Gabriel Hidalgo: art, cities and tech";
+const ABOUT = "Gabriel Hidalgo builds maps and tools for cities and transit, and works at CARTO.";
 
-export const Route = createFileRoute('/')({
-  component: Home,
-})
-
-function Home() {
-  const [count, setCount] = useState(0)
-  const [showVideo, setShowVideo] = useState(false)
-
-  useEffect(() => {
-    if (count === 3) {
-      setShowVideo(true)
-    } else if (count > 3) {
-      setShowVideo(false)
-      setCount(0)
-    }
-  }, [count])
-
-  const SectionData = [
-    {
-      id: "work",
-      label: "Work",
-      component: <Work />,
-    },
-    {
-      id: "small-projects",
-      component: <SmallProjects />,
-    },
-    {
-      id: "bio",
-      label: "Bio",
-      component: <Bio />,
-    },
-    {
-      id: "contact",
-      label: "Contact",
-      component: (
-        <div>
-          <a
-            href="https://github.com/gabrielAHN"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            <Button variant="icon">
-              <FaGithub className="h-20 w-20" />
-            </Button>
-          </a>
-          <a
-            href="https://linkedin.com/in/gabriel-hidalgo-41742867"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            <Button variant="icon">
-              <FaLinkedin className="h-20 w-20" />
-            </Button>
-          </a>
-          <a
-            href="https://x.com/artdeco_tech"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            <Button variant="icon">
-              <FaXTwitter className="h-20 w-20" />
-            </Button>
-          </a>
-        </div>
-      ),
-    },
-  ]
-
+export default function Home() {
   return (
-    <div className="w-full h-full">
-      <div className="p-5 flex flex-col items-center justify-center">
-        <div
-          onClick={() => setCount(count + 1)}
-          className="max-w-[45vh] max-h-[45vh] min-h-[23em] min-w-[23em] cursor-pointer"
-        >
-          {showVideo ? (
-            <OptimizedVideo
-              src={WulfzVideo}
-              alt="Cities Lover icon"
-              className="w-full h-full object-cover rounded-full"
-            />
-          ) : (
-            <Image
-              src={MeImg}
-              alt="Cities Lover icon"
-              className="w-full h-full object-cover rounded-full"
-              loading="eager"
-              layout="fullWidth"
-            />
-          )}
+    <>
+      <Title>{TITLE}</Title>
+      <Meta name="description" content={ABOUT} />
+      <Meta property="og:type" content="website" />
+      <Meta property="og:url" content="https://www.gabrielhn.com/" />
+      <Meta property="og:title" content={TITLE} />
+      <Meta property="og:description" content={ABOUT} />
+      <Meta property="og:image" content="https://www.gabrielhn.com/media/share.png" />
+      <Meta name="twitter:card" content="summary_large_image" />
+      <Link rel="canonical" href="https://www.gabrielhn.com/" />
+
+      <main>
+        <div class="sign">
+          <nav aria-label="On this page">
+            <a href="#work">Work</a>
+            <a href="#bio">Bio</a>
+            <a href="#contact">Contact</a>
+          </nav>
+          <div class="who">
+            <h1>Gabriel Hidalgo</h1>
+            <p>Art 🧑‍🎨, Cities 🌇, and Tech 🦾</p>
+          </div>
+          <Portrait />
         </div>
-      </div>
-      <div className="items-center justify-center w-full h-full text-center">
-        <h1 className="font-extrabold text-4xl">Gabriel Hidalgo</h1>
-        <h4 className="text-xl">Art 🧑‍🎨, Cities 🌇, and Tech 🦾</h4>
-        <div className="mt-5 mb-5">
-          {SectionData.map((section) => (
-            <a
-              key={section.id}
-              className="mx-2 text-3xl font-semibold hover:[text-shadow:_0.5vh_0.4vh_0_rgb(255_220_44_/_100%)]"
-              href={`#${section.id}`}
+
+        <section id="work" class="wrap">
+          <h2>Work</h2>
+          <div class="projects">
+            <Project
+              name="GTFS Viz"
+              url="https://gtfs-viz-production-f1a4.up.railway.app/"
+              image="gtfs-viz"
+              size={[1200, 722]}
+              more={{ label: "GTFS Viz code on GitHub", url: "https://github.com/gabrielAHN/gtfs-viz" }}
             >
-              {section.label}
-            </a>
-          ))}
-        </div>
-        <div>
-          {SectionData.map((section) => (
-            <div
-              key={section.id}
-              id={section.id}
-              className="text-3xl font-semibold mb-5"
-            >
-              <h1>{section.label}</h1>
-              {section.component}
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  )
+              See, edit and export public transit feeds on a map. It all runs in your browser, so nothing is uploaded.
+            </Project>
+            <Project name="CitiesLover 💚" url="https://citieslover.com/" image="citieslover" size={[1200, 533]}>
+              Urbanism news and urbanist jobs, for people who love cities.
+            </Project>
+          </div>
+
+          <h2 class="minor">Small projects</h2>
+          <ul class="small">
+            <li>
+              <h3><a href="https://github.com/gabrielAHN/transit-sonified">Transit Sonified 🎶</a></h3>
+              <p>A day of subway and metro schedules in New York, Madrid, Tokyo and Hong Kong, played as music on a map.</p>
+            </li>
+            <li>
+              <h3><a href="https://github.com/gabrielAHN/quota-viewer-ios">Quota Viewer 👀</a></h3>
+              <p>A Mac menu-bar app that shows how much of your AI quota is left and when it resets.</p>
+            </li>
+            <li>
+              <h3><a href="https://github.com/gabrielAHN/dogo-cam">Dogo Cam 📹</a></h3>
+              <p>A Raspberry Pi camera for checking on a dog, with pan, tilt and the room’s temperature.</p>
+            </li>
+          </ul>
+        </section>
+
+        <section id="bio" class="wrap">
+          <h2>Bio</h2>
+          <Bio />
+        </section>
+
+        <section id="contact" class="wrap">
+          <h2>Contact</h2>
+          <ul class="contact">
+            <li><a href="https://github.com/gabrielAHN">GitHub</a> <span>gabrielAHN</span></li>
+            <li><a href="https://linkedin.com/in/gabriel-hidalgo-41742867">LinkedIn</a> <span>Gabriel Hidalgo</span></li>
+            <li><a href="https://x.com/artdeco_tech">X</a> <span>@artdeco_tech</span></li>
+          </ul>
+        </section>
+      </main>
+    </>
+  );
 }

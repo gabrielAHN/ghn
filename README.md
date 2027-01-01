@@ -1,29 +1,26 @@
-# GHN Website
+# gabrielhn.com
 
-Portfolio website for [gabrielhn.com](https://www.gabrielhn.com/) - deployed using [AWS Amplify](https://aws.amazon.com/amplify/).
+Gabriel Hidalgo's site: one page, built with [SolidStart](https://start.solidjs.com/) and written out as plain files.
 
-## Getting Started
+## Run it
 
-Run the development server:
 ```bash
-yarn dev
+npm install
+npm run dev        # http://localhost:3000
+npm run typecheck
+npm run build      # writes the site to .output/public
 ```
 
-Open [http://localhost:5173](http://localhost:5173) to view in your browser.
+## Where things are
 
-Build for production:
-```bash
-yarn build
-```
+- `src/routes/index.tsx`: the page and its text
+- `src/lib/places.tsx`: the stops in the bio (text, photo, map position)
+- `src/lib/map.ts`: the map and the line between the stops
+- `src/app.css`: all styling
+- `public/media`: photos and preview videos
 
-Preview production build:
-```bash
-yarn preview
-```
+## Hosting
 
-## Tech Stack
+Railway serves `.output/public` as a static website, and Cloudflare handles the domain. To publish, run `railway up` from this folder.
 
-- **Framework:** [Vite](https://vitejs.dev/) + [React 19](https://react.dev/)
-- **Routing:** [TanStack Router](https://tanstack.com/router)
-- **Styling:** [Tailwind CSS](https://tailwindcss.com/)
-- **UI Components:** [Shadcn/ui](https://ui.shadcn.com/)
+Visitor stats need `VITE_POSTHOG_KEY` and `VITE_POSTHOG_HOST` at build time, and only run on gabrielhn.com.
