@@ -4,13 +4,9 @@ export type Place = {
   id: string;
   name: string;
   flag: string;
-  when?: string;
   /** Longitude, latitude */
   at: [number, number];
   zoom: number;
-  photo: string;
-  alt: string;
-  size: [number, number];
   text: () => JSX.Element;
 };
 
@@ -22,9 +18,6 @@ export const PLACES: Place[] = [
     flag: "🇦🇱",
     at: [20.6789, 40.3378],
     zoom: 6.4,
-    photo: "/media/albania.webp",
-    alt: "A crowd outdoors with an Albanian flag held up above it",
-    size: [960, 541],
     text: () => (
       <>
         <p>
@@ -44,9 +37,6 @@ export const PLACES: Place[] = [
     flag: "🗽",
     at: [-73.985, 40.735],
     zoom: 10.2,
-    photo: "/media/nyc-tlc.webp",
-    alt: "New York’s streets drawn as bright lines on a black map",
-    size: [960, 605],
     text: () => (
       <>
         <p>I worked in External Affairs at the NYC Taxi and Limousine Commission.</p>
@@ -67,9 +57,6 @@ export const PLACES: Place[] = [
     flag: "🇬🇧",
     at: [-0.118, 51.509],
     zoom: 10.2,
-    photo: "/media/uk.webp",
-    alt: "A giant globe of the Earth hanging under a painted ceiling",
-    size: [960, 719],
     text: () => (
       <>
         <p>
@@ -87,26 +74,35 @@ export const PLACES: Place[] = [
     id: "hong-kong",
     name: "Hong Kong",
     flag: "🇭🇰",
-    when: "Now",
     at: [114.1694, 22.3193],
     zoom: 10.2,
-    photo: "/media/hong-kong.webp",
-    alt: "Hong Kong’s towers and harbour seen from above on a cloudy day",
-    size: [960, 649],
     text: () => (
       <>
         <p>
-          I work at <a href="https://carto.com/">CARTO</a>, helping users build spatial solutions.
+          I worked in Hong Kong for <a href="https://carto.com/">CARTO</a>, helping it expand across Asia 🌏.
         </p>
+        <p>I used cloud services ☁️ to build applications and SQL to analyse spatial data.</p>
+      </>
+    ),
+  },
+  {
+    id: "tokyo",
+    name: "Tokyo",
+    flag: "🇯🇵",
+    at: [139.7454, 35.6586],
+    zoom: 10.2,
+    text: () => (
+      <>
         <p>
-          I help us expand across Asia 🌏, using cloud services ☁️ to build applications and SQL to analyse spatial data.
+          Now I live in Tokyo and work at <a href="https://carto.com/">CARTO</a>, helping users across Asia build spatial
+          solutions 🌏.
         </p>
         <p>
           Hear about my{" "}
           <a href="https://datastackshow.com/podcast/a-primer-on-spatial-data-with-gabriel-hidalgo-of-carto/">
             CARTO journey
           </a>{" "}
-          🥾, or if you’re around Hong Kong, feel free to reach out.
+          🥾, or if you’re around Tokyo, feel free to reach out.
         </p>
       </>
     ),

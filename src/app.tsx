@@ -1,4 +1,4 @@
-import "@fontsource-variable/overpass/wght.css";
+import "@fontsource-variable/quicksand/wght.css";
 import { MetaProvider } from "@solidjs/meta";
 import { Router } from "@solidjs/router";
 import { FileRoutes } from "@solidjs/start/router";

@@ -14,8 +14,8 @@ npm run build      # writes the site to .output/public
 ## Where things are
 
 - `src/routes/index.tsx`: the page and its text
-- `src/lib/places.tsx`: the stops in the bio (text, photo, map position)
-- `src/lib/map.ts`: the map and the line between the stops
+- `src/lib/places.tsx`: the places in the bio (text and map position). The last one is where the page opens.
+- `src/lib/map.ts`: the globe and the flights between the places
 - `src/app.css`: all styling
 - `public/media`: photos and preview videos
 
