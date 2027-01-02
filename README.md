@@ -18,6 +18,7 @@ npm run build      # writes the site to .output/public
 - `src/lib/map.ts`: the globe and the flights between the places
 - `src/app.css`: all styling
 - `public/media`: photos and preview videos
+- `public/gabriel-hidalgo-resume.pdf`: the public resume, without address, email or phone
 
 ## Hosting
 

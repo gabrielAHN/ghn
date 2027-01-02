@@ -34,22 +34,49 @@ export default function Home() {
 
         <section id="work">
           <h2>Work</h2>
-          <div class="projects">
-            <Project name="GTFS Viz" url="https://gtfs-viz-production-f1a4.up.railway.app/" image="gtfs-viz" size={[1200, 722]} />
-            <Project name="CitiesLover 💚" url="https://citieslover.com/" image="citieslover" size={[1200, 533]} />
-          </div>
+          <ul class="projects">
+            <Project
+              name="GTFS Viz"
+              url="https://gtfs-viz-production-f1a4.up.railway.app/"
+              image="gtfs-viz"
+              size={[1200, 722]}
+              links={[
+                ["Code", "https://github.com/gabrielAHN/gtfs-viz"],
+                ["Docs", "https://gtfs-viz-production-f1a4.up.railway.app/docs/"],
+                ["Command line", "https://github.com/gabrielAHN/gtfs-tools"],
+                ["DuckDB extension", "https://duckdb.org/community_extensions/extensions/gtfs"],
+              ]}
+            />
+            <Project
+              name="CitiesLover 💚"
+              url="https://citieslover.com/"
+              image="citieslover"
+              size={[1200, 533]}
+              links={[
+                ["Jobs", "https://citieslover.com/urbanism-jobs/table"],
+                ["News", "https://citieslover.com/buzz/weekly"],
+                ["Organizations", "https://citieslover.com/landscape"],
+                ["For AI apps", "https://citieslover.com/ai"],
+              ]}
+            />
+          </ul>
           <div class="small">
             <h3>Small projects</h3>
             <ul>
               <li><a href="https://github.com/gabrielAHN/transit-sonified">Transit Sonified 🎶</a></li>
               <li><a href="https://github.com/gabrielAHN/quota-viewer-ios">Quota Viewer 👀</a></li>
               <li><a href="https://github.com/gabrielAHN/dogo-cam">Dogo Cam 📹</a></li>
+              <li><a href="https://github.com/gabrielAHN/nyc-bus-corridors-app">NYC Bus Lanes 🚌</a></li>
+              <li><a href="https://github.com/gabrielAHN/waveshare-ai">Waveshare AI ⌚</a></li>
             </ul>
           </div>
         </section>
 
         <section id="bio">
           <h2>Bio</h2>
+          <p class="resume">
+            For the longer version 📜, see my <a href="/gabriel-hidalgo-resume.pdf">resume</a>
+          </p>
           <Bio />
         </section>
 

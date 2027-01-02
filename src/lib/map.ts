@@ -1,4 +1,5 @@
-import { AttributionControl, type GeoJSONSource, Map as MapLibre, setWorkerUrl, type VectorTileSource } from "maplibre-gl";
+import { FlyToInterpolator } from "@deck.gl/core";
+import { AttributionControl, type ExpressionSpecification, type GeoJSONSource, Map as MapLibre, setWorkerUrl } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { PLACES } from "./places";
@@ -8,20 +9,14 @@ setWorkerUrl(workerUrl);
 
 const STYLE = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
 const CITY_PITCH = 45;
-const AIR_PITCH = 35;
-const PLANE =
-  "M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z";
+const FLIGHT_MS = 5000;
 
 type Point = [number, number];
 const rad = (d: number) => (d * Math.PI) / 180;
 const deg = (r: number) => (r * 180) / Math.PI;
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp = (x: number, min = 0, max = 1) => Math.min(max, Math.max(min, x));
 /** Starts and stops gently. */
-const ease = (x: number) => {
-  const t = clamp(x);
-  return t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
-};
+const ease = (t: number) => (1 - Math.cos(Math.PI * t)) / 2;
 
 const vector = ([lon, lat]: Point) => [
   Math.cos(rad(lat)) * Math.cos(rad(lon)),
@@ -45,11 +40,11 @@ function route(a: Point, b: Point) {
   };
 }
 
-/** The line flown up to t. Longitudes run on past 180 so it never wraps round the back of the map. */
-function flown(at: (t: number) => Point, t = 1, steps = 96): Point[] {
+/** The line along a route. Longitudes run on past 180 so it never wraps round the back of the map. */
+function path(at: (t: number) => Point, steps = 96): Point[] {
   const points: Point[] = [];
   for (let i = 0; i <= steps; i++) {
-    const [lon, lat] = at((i / steps) * t);
+    const [lon, lat] = at(i / steps);
     const last = points.at(-1)?.[0] ?? lon;
     points.push([lon + 360 * Math.round((last - lon) / 360), lat]);
   }
@@ -68,43 +63,28 @@ const stops = (active: number) => group(PLACES.map((p, i) => point(p.at, { i, na
 /** Quieter than the stock map: clear land and sea, and only the names that help. */
 function simplify(map: MapLibre) {
   for (const { id, type } of map.getStyle().layers) {
-    if (/^(poi_|roadname_|housenumber|waterway_label|watername_|place_(hamlet|suburbs|villages|town|state|city_r6))/.test(id)) map.setLayoutProperty(id, "visibility", "none");
+    if (/^(poi_|roadname_|housenumber|waterway_label|watername_|place_(hamlet|suburbs|villages|state|city_r6))/.test(id)) map.setLayoutProperty(id, "visibility", "none");
     else if (id === "background") map.setPaintProperty(id, "background-color", "#1b1d20");
     else if (type === "fill" && /^land/.test(id)) map.setPaintProperty(id, "fill-opacity", 0);
     else if (id === "water") map.setPaintProperty(id, "fill-color", "#0b1826");
+    else if (/^place_(town|city)/.test(id) && !id.includes("dot")) {
+      // Under the marker, not behind it.
+      map.setLayoutProperty(id, "text-anchor", "top");
+      map.setLayoutProperty(id, "text-offset", [0, 0.8]);
+    }
   }
 }
 
-function planeImage() {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 96;
-  const c = canvas.getContext("2d")!;
-  c.scale(4, 4);
-  c.fillStyle = "#fff";
-  c.fill(new Path2D(PLANE));
-  return c.getImageData(0, 0, 96, 96);
-}
-
 type View = { center: Point; zoom: number; pitch: number };
+const fly = new FlyToInterpolator();
 
-/** A flight from one view to another, for a map this many pixels wide. */
-function flight(from: View, to: View, width: number) {
-  const km = angleBetween(from.center, to.center) * 6371;
-  const at = route(from.center, to.center);
-  // High enough for the whole flight to fill most of the map.
-  const height = Math.log2((width * 0.6 * 40_075) / (512 * km));
-  const cruise = clamp(height, 1.4, Math.min(from.zoom, to.zoom));
-  return {
-    km,
-    at,
-    ms: clamp(3600 + km * 0.25, 3600, 6200),
-    along: (t: number) => ease((t - 0.1) / 0.8),
-    /** What the map shows after a share t of the time. */
-    view(t: number): View {
-      const air = t < 0.5 ? ease(t / 0.45) : 1 - ease((t - 0.55) / 0.45);
-      const ground = t < 0.5 ? from : to;
-      return { center: at(this.along(t)), zoom: mix(ground.zoom, cruise, air), pitch: mix(ground.pitch, AIR_PITCH, air) };
-    },
+/** deck.gl's fly-to between two views: up, across and down. Gives the view after a share t of it. */
+function flight(from: View, to: View, { clientWidth: width, clientHeight: height }: HTMLElement) {
+  const props = ({ center: [longitude, latitude], zoom, pitch }: View) => ({ width, height, longitude, latitude, zoom, pitch });
+  const [a, b] = [props(from), props(to)];
+  return (t: number): View => {
+    const v = fly.interpolateProps(a, b, ease(t)) as ReturnType<typeof props>;
+    return { center: [v.longitude, v.latitude], zoom: v.zoom, pitch: v.pitch };
   };
 }
 
@@ -145,15 +125,16 @@ export function placeMap(el: HTMLElement, start: number, onPick: (i: number) => 
     map.on("load", () => {
       map.setProjection({ type: "globe" });
       simplify(map);
+      // Small towns help around Ersekë and only clutter a city.
+      map.setLayerZoomRange("place_town", 8, 10);
+      const home = (yes: number | string, no: number | string) => ["case", ["in", "Ersek", ["coalesce", ["get", "name"], ""]], yes, no] as unknown as ExpressionSpecification;
+      map.setLayoutProperty("place_town", "text-size", home(18, 11));
+      map.setPaintProperty("place_town", "text-color", home("#fff", "#8a8a8a"));
       map.setSky({ "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 0.6, 5, 0.4, 8, 0] });
-      map.addImage("plane", planeImage(), { pixelRatio: 2.4 });
-      map.addSource("trip", { type: "geojson", data: line(PLACES.slice(1).flatMap((p, i) => flown(route(PLACES[i]!.at, p.at)))) });
-      map.addSource("flown", { type: "geojson", data: line([]) });
+      map.addSource("trip", { type: "geojson", data: line(PLACES.slice(1).flatMap((p, i) => path(route(PLACES[i]!.at, p.at)))) });
       map.addSource("stops", { type: "geojson", data: stops(active) });
-      map.addSource("plane", { type: "geojson", data: group([]) });
       const round = { "line-join": "round", "line-cap": "round" } as const;
       map.addLayer({ id: "trip", type: "line", source: "trip", layout: round, paint: { "line-color": "#fff", "line-opacity": 0.35, "line-width": 1.5 } });
-      map.addLayer({ id: "flown", type: "line", source: "flown", layout: round, paint: { "line-color": "#fff", "line-width": 2.5 } });
       map.addLayer({
         id: "halo",
         type: "circle",
@@ -166,7 +147,8 @@ export function placeMap(el: HTMLElement, start: number, onPick: (i: number) => 
         id: "names",
         type: "symbol",
         source: "stops",
-        maxzoom: 7,
+        // Closer in, the map has its own city names.
+        maxzoom: 4,
         layout: {
           "text-field": ["get", "name"],
           "text-font": ["Montserrat SemiBold", "Open Sans Bold", "Noto Sans Regular", "Noto Sans CJK JP Regular"],
@@ -177,34 +159,19 @@ export function placeMap(el: HTMLElement, start: number, onPick: (i: number) => 
         },
         paint: { "text-color": "#fff", "text-halo-color": "#111", "text-halo-width": 1.2 },
       });
-      map.addLayer({
-        id: "plane",
-        type: "symbol",
-        source: "plane",
-        layout: {
-          "icon-image": "plane",
-          "icon-rotate": ["get", "heading"],
-          "icon-rotation-alignment": "map",
-          "icon-pitch-alignment": "map",
-          "icon-allow-overlap": true,
-          "icon-ignore-placement": true,
-        },
-      });
       map.on("click", "stops", (e) => onPick(Number(e.features![0]!.properties.i)));
       map.on("mouseenter", "stops", () => (map.getCanvas().style.cursor = "pointer"));
       map.on("mouseleave", "stops", () => (map.getCanvas().style.cursor = ""));
       done();
     });
   });
-  const set = (id: string, data: Parameters<GeoJSONSource["setData"]>[0]) => map.getSource<GeoJSONSource>(id)?.setData(data);
-
   const asked = new Set<string>();
   /** Loads the map along a flight before it starts, so it doesn't pass over empty ground. */
   function prepare(from: View, to: View) {
-    const template = map.getSource<VectorTileSource>("carto")?.tiles?.[0];
+    const template = Object.values(map.getStyle()?.sources ?? {}).flatMap((s) => (s.type === "vector" ? (s.tiles ?? []) : []))[0];
     if (!template) return Promise.resolve();
-    const f = flight(from, to, el.clientWidth);
-    const loads = Array.from({ length: 21 }, (_, k) => tilesIn(f.view(k / 20)))
+    const at = flight(from, to, el);
+    const loads = Array.from({ length: 31 }, (_, k) => tilesIn(at(k / 30)))
       .flat()
       .filter((id) => !asked.has(id) && asked.add(id))
       .map((id) => {
@@ -215,7 +182,7 @@ export function placeMap(el: HTMLElement, start: number, onPick: (i: number) => 
     return Promise.race([Promise.allSettled(loads), new Promise((r) => setTimeout(r, 1200))]);
   }
 
-  /** Flies to a place: up, along the line behind the plane, and down. True once landed, false if interrupted. */
+  /** Flies to a place. True once landed, false if interrupted. */
   async function go(i: number): Promise<boolean> {
     stop?.();
     active = i;
@@ -223,38 +190,27 @@ export function placeMap(el: HTMLElement, start: number, onPick: (i: number) => 
     stop = () => (cancelled = true);
     await ready;
     if (cancelled) return false;
-    set("stops", stops(i));
+    map.getSource<GeoJSONSource>("stops")?.setData(stops(i));
     const to = view(i);
     const c = map.getCenter();
     const from: View = { center: [c.lng, c.lat], zoom: map.getZoom(), pitch: map.getPitch() };
-    const f = flight(from, to, el.clientWidth);
-    if (still.matches || f.km < 1) {
+    if (still.matches || angleBetween(from.center, to.center) * 6371 < 1) {
       map.jumpTo(to);
       return true;
     }
     await prepare(from, to);
     if (cancelled) return false;
 
+    const at = flight(from, to, el);
     return new Promise((landed) => {
       let began = 0;
-      const clear = () => set("plane", group([]));
       const frame = (now: number) => {
-        if (cancelled) {
-          clear();
-          return landed(false);
-        }
+        if (cancelled) return landed(false);
         began ||= now;
-        const t = clamp((now - began) / f.ms);
-        const along = f.along(t);
-        const here = f.at(along);
-        map.jumpTo(f.view(t));
-        const [ahead, behind] = [f.at(Math.min(1, along + 0.002)), f.at(Math.max(0, along - 0.002))];
-        const turn = (((ahead[0] - behind[0] + 540) % 360) - 180) * Math.cos(rad(here[1]));
-        set("plane", group([point(here, { heading: deg(Math.atan2(turn, ahead[1] - behind[1])) })]));
-        set("flown", line(flown(f.at, along)));
-        if (t < 1) return void requestAnimationFrame(frame);
-        clear();
-        landed(true);
+        const t = clamp((now - began) / FLIGHT_MS);
+        map.jumpTo(at(t));
+        if (t < 1) requestAnimationFrame(frame);
+        else landed(true);
       };
       requestAnimationFrame(frame);
     });

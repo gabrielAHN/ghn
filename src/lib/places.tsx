@@ -17,11 +17,13 @@ export const PLACES: Place[] = [
     name: "Albania",
     flag: "🇦🇱",
     at: [20.6789, 40.3378],
-    zoom: 6.4,
+    zoom: 9.2,
     text: () => (
       <>
         <p>
-          Right after college I joined the Peace Corps as an urban planner in the Albanian town of Ersekë. I worked on
+          Right after college I joined the{" "}
+          <a href="https://www.peacecorps.gov/albania-and-montenegro/">Peace Corps</a> as an urban planner in the Albanian
+          town of <a href="https://en.wikipedia.org/wiki/Ersek%C3%AB">Ersekë</a>. I worked on
           large planning projects for the town I lived in 🏠.
         </p>
         <p>
@@ -36,17 +38,21 @@ export const PLACES: Place[] = [
     name: "NYC",
     flag: "🗽",
     at: [-73.985, 40.735],
-    zoom: 10.2,
+    zoom: 11,
     text: () => (
       <>
-        <p>I worked in External Affairs at the NYC Taxi and Limousine Commission.</p>
+        <p>
+          I worked in External Affairs at the NYC{" "}
+          <a href="https://www.nyc.gov/site/tlc/index.page">Taxi and Limousine Commission</a>.
+        </p>
         <p>
           I joined because Uber was changing the industry so quickly 🚕, and that is where my interest in tech, government
           and transportation started.
         </p>
         <p>
-          It is also where I started to code, to understand how transportation was changing 🔬 and what tech was doing to
-          it in real time 🤖.
+          It is also where I <a href="https://github.com/gabrielAHN/DOT-Survey-Analysis">started to code</a>, to understand
+          how <a href="https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page">transportation was changing</a> 🔬 and
+          what tech was doing to it in real time 🤖.
         </p>
       </>
     ),
@@ -56,7 +62,7 @@ export const PLACES: Place[] = [
     name: "London",
     flag: "🇬🇧",
     at: [-0.118, 51.509],
-    zoom: 10.2,
+    zoom: 11,
     text: () => (
       <>
         <p>
@@ -64,8 +70,10 @@ export const PLACES: Place[] = [
           all.
         </p>
         <p>
-          On the cities team I led the USA region 🧑‍💻, taking care of major cities like NYC, SF and LA. I also coded and
-          improved our data systems, to handle every kind of dataset we met across the world 🌎.
+          On the cities team I led the USA region 🧑‍💻, taking care of major cities like{" "}
+          <a href="https://citymapper.com/nyc">NYC</a>, <a href="https://citymapper.com/sfbayarea">SF</a> and{" "}
+          <a href="https://citymapper.com/la">LA</a>. I also coded and improved our data systems, to handle every kind of
+          dataset we met <a href="https://citymapper.com/cities">across the world</a> 🌎.
         </p>
       </>
     ),
@@ -75,13 +83,16 @@ export const PLACES: Place[] = [
     name: "Hong Kong",
     flag: "🇭🇰",
     at: [114.1694, 22.3193],
-    zoom: 10.2,
+    zoom: 11,
     text: () => (
       <>
         <p>
           I worked in Hong Kong for <a href="https://carto.com/">CARTO</a>, helping it expand across Asia 🌏.
         </p>
-        <p>I used cloud services ☁️ to build applications and SQL to analyse spatial data.</p>
+        <p>
+          I used cloud services ☁️ to build applications and{" "}
+          <a href="https://docs.carto.com/data-and-analysis/analytics-toolbox-overview">SQL to analyse spatial data</a>.
+        </p>
       </>
     ),
   },
@@ -90,19 +101,20 @@ export const PLACES: Place[] = [
     name: "Tokyo",
     flag: "🇯🇵",
     at: [139.7454, 35.6586],
-    zoom: 10.2,
+    zoom: 11,
     text: () => (
       <>
         <p>
-          Now I live in Tokyo and work at <a href="https://carto.com/">CARTO</a>, helping users across Asia build spatial
-          solutions 🌏.
+          Now I live in Tokyo and work at <a href="https://carto.com/">CARTO</a>, helping users across Asia build{" "}
+          <a href="https://carto.com/solutions/">spatial solutions</a> 🌏.
         </p>
         <p>
           Hear about my{" "}
           <a href="https://datastackshow.com/podcast/a-primer-on-spatial-data-with-gabriel-hidalgo-of-carto/">
             CARTO journey
           </a>{" "}
-          🥾, or if you’re around Tokyo, feel free to reach out.
+          🥾, or if you’re around Tokyo, feel free to{" "}
+          <a href="https://linkedin.com/in/gabriel-hidalgo-41742867">reach out</a>.
         </p>
       </>
     ),
